@@ -1,0 +1,255 @@
+// Global Electronics Retailer dashboard: DAX measures
+// Grouped by topic. Open in Power BI Desktop: Modeling > New measure.
+
+// ---------- Customers ----------
+TotalCustomers = DISTINCTCOUNT(Sales[CustomerKey]) 
+TotalCustomers PreviousYear = 
+CALCULATE(
+    [TotalCustomers],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+SalesPer Customer = DIVIDE(
+     [TotalSales],
+     [TotalCustomers]
+)
+Customers YoY% = DIVIDE(
+    [TotalCustomers] - [TotalCustomers PreviousYear],
+    [TotalCustomers PreviousYear]
+)
+Customer Rank = RANKX(
+     ALL(Customers[Name]),
+     [TotalSales],
+     ,
+     DESC
+)
+// ---------- Orders ----------
+TotalQuantity = SUM(Sales[Quantity])
+TotalOrders = DISTINCTCOUNT(Sales[Order Number]) 
+Orders PY = 
+CALCULATE(
+    [TotalOrders],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+AverageOrderValue = 
+DIVIDE(
+    [TotalSales],
+    [TotalOrders]
+)
+Orders YoY % = 
+DIVIDE(
+    [TotalOrders] - [Orders PY],
+    [Orders PY]
+)
+// ---------- Products ----------
+Products Sold = DISTINCTCOUNT(
+     Sales[ProductKey])
+ProductSold PY = CALCULATE(
+    [Products Sold],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+// ---------- Sales ----------
+SalesAmount = Sales[Quantity] * RELATED(Products[Unit Price USD])
+TotalSales = SUM(Sales[SalesAmount])
+Sales PreviousYear = CALCULATE(
+    [TotalSales],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+AverageSellingPrice = 
+DIVIDE(
+    [TotalSales],
+    [TotalQuantity]
+)
+Avg. Revenue PerProduct = DIVIDE(
+     [TotalSales],
+     [Products Sold]
+)
+Sales YoY % = 
+DIVIDE(
+    [TotalSales] - [Sales PreviousYear],
+    [Sales PreviousYear]
+)
+YTD Sales = TOTALYTD(
+     [TotalSales],
+     'Date'[Date]
+)
+Sales YTD PY = 
+CALCULATE(
+    [YTD Sales],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+YTD Sales Growth % = 
+DIVIDE(
+    [YTD Sales] - [Sales YTD PY],
+    [Sales YTD PY]
+)
+// ---------- Cost and profit ----------
+CostAmount = Sales[Quantity] * RELATED(Products[Unit Cost USD])
+TotalCost = SUM(Sales[CostAmount]) 
+TotalProfit = [TotalSales] - [TotalCost]
+Profit PreviousYear = 
+CALCULATE(
+    [TotalProfit],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+Product Profitability % = DIVIDE(
+     [TotalProfit],
+     [TotalSales]
+)
+Profit Contribution % = 
+DIVIDE(
+    [TotalProfit],
+    CALCULATE(
+        [TotalProfit],
+        ALL(Products[Brand])
+    ),
+    0
+)
+YTD Profit = TOTALYTD(
+    [TotalProfit],
+    'Date'[Date]
+)
+Profit YoY % = DIVIDE(
+    [TotalProfit] - [Profit PreviousYear],
+    [Profit PreviousYear]
+)
+ProfitContribution Country % = 
+DIVIDE(
+    [TotalProfit],
+    CALCULATE(
+        [TotalProfit],
+        ALL(Customers[Country])
+    ),
+    0
+)
+ProfitMargin = DIVIDE(
+    [TotalProfit],
+    [TotalSales]
+)
+ProfitMargin PreviousYear = 
+CALCULATE(
+    [ProfitMargin],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+ProfitMargin PY = 
+CALCULATE(
+    [ProfitMargin],
+    SAMEPERIODLASTYEAR('Date'[Date])
+)
+ProfitMargin YoY % = DIVIDE(
+    [ProfitMargin] - [ProfitMargin PY],
+    [ProfitMargin PY]
+)
+// ---------- Top N products ----------
+Product Rank = 
+RANKX(
+    ALLSELECTED(Products[Product Name]),
+    [TotalSales],
+    ,
+    DESC,
+    DENSE
+)
+Selected Top N = 
+SELECTEDVALUE(
+    'Top N Selection'[Top N],
+    10
+)
+Show Top N Product = 
+VAR N = 'Sales'[Selected Top N]
+VAR ProductRank = [Product Rank]
+RETURN
+IF(
+    ProductRank <= N,
+    1,
+    0
+)
+Top N Product Title = 
+"Top "
+    & [Selected Top N]
+    & " Products by Sales"
+// ---------- YoY indicators for KPI cards ----------
+YoY Arrow = 
+IF(
+    [Sales YoY %] > 0,
+    "▲",
+    IF(
+        [Sales YoY %] < 0,
+        "▼",
+        "—"
+    )
+)
+YoY Color = 
+IF(
+    [Sales YoY %] > 0,
+    "#008000",
+    IF(
+        [Sales YoY %] < 0,
+        "#C00000",
+        "#808080"
+    )
+)
+YoY Display = 
+VAR Growth = [Sales YoY %]
+VAR Arrow =
+    SWITCH(
+        TRUE(),
+        Growth > 0, "▲ ",
+        Growth < 0, "▼ ",
+        "— "
+    )
+RETURN
+    Arrow & " " & FORMAT(Growth, "0.0%") & " YoY"
+YoY% Orders = 
+VAR Growth = [Orders YoY %]
+VAR Arrow =
+    SWITCH(
+        TRUE(),
+        Growth > 0, "▲ ",
+        Growth < 0, "▼ ",
+        "— "
+    )
+RETURN
+    Arrow & " " & FORMAT(Growth, "0.0%") & " YoY"
+YoY% Profit = 
+VAR Growth = [Profit YoY %]
+VAR Arrow =
+    SWITCH(
+        TRUE(),
+        Growth > 0, "▲ ",
+        Growth < 0, "▼ ",
+        "— "
+    )
+RETURN
+    Arrow & " " & FORMAT(Growth, "0.0%") & " YoY"
+YoY% ProfitMargin = 
+VAR Growth = [ProfitMargin YoY %]
+VAR Arrow =
+    SWITCH(
+        TRUE(),
+        Growth > 0, "▲ ",
+        Growth < 0, "▼ ",
+        "— "
+    )
+RETURN
+    Arrow & " " & FORMAT(Growth, "0.0%") & " YoY"
+YoY% TotalCustomers = 
+VAR Growth = [Customers YoY%]
+VAR Arrow =
+    SWITCH(
+        TRUE(),
+        Growth > 0, "▲ ",
+        Growth < 0, "▼ ",
+        "— "
+    )
+RETURN
+    Arrow & " " & FORMAT(Growth, "0.0%") & " YoY"
+// ---------- Calendar table ----------
+CalendarTable = 
+ADDCOLUMNS(
+CALENDAR(DATE(2023, 08, 01), DATE(2023, 10, 31)),
+"Year", YEAR([Date]),
+"Month Number", MONTH([Date]),
+"Month", FORMAT([Date], "MMMM"),
+"Quarter", QUARTER([Date]),
+"Weekday", WEEKDAY([Date]),
+"Day", DAY([Date])
+)
