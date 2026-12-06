@@ -1,8 +1,11 @@
 # Global Electronics Retailer Dashboard (Power BI)
 
-A Power BI sales dashboard for a global electronics retailer, covering sales,
+A 5-page Power BI report for a global electronics retailer, covering sales,
 profit, customers, orders and products with year-over-year comparisons and a
 dynamic Top N product view.
+
+**Report pages:** Executive Overview · Sales Analysis · Product Analysis ·
+Customer Analysis · Geographic Analysis
 
 > **Screenshot coming soon.** Add `images/dashboard-overview.png` and the `.pbix`
 > file to show the finished report here.
