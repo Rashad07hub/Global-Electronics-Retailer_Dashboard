@@ -1,0 +1,20 @@
+# Power BI
+*.pbix.bak
+.pbi/localSettings.json
+.pbi/cache.abf
+
+# Excel / Office temporary files
+~$*
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
